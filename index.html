@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pfandzähler</title>
+  <meta name="description" content="Pfandflaschen zählen und Lottoscheine ansparen – komplett offline.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111312" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pfandzähler">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+
+  <!-- ===== Startansicht ===== -->
+  <main id="view-home" class="view home">
+    <header class="topbar">
+      <h1 class="title">Pfandzähler</h1>
+      <a href="#statistik" class="icon-btn" aria-label="Statistik öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </a>
+    </header>
+
+    <section class="card hero" aria-live="polite">
+      <div class="hero-tickets" id="home-hero">
+        <span id="home-tickets" class="hero-num">0</span>
+        <span id="home-tickets-label" class="hero-label">Lottoscheine verfügbar</span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Fortschritt zum nächsten Lottoschein" aria-valuemin="0" aria-valuemax="100" id="home-progress">
+        <div class="progress-bar" id="home-bar"></div>
+      </div>
+      <p class="hero-amount"><strong id="home-rest">0,00 €</strong> <span class="muted">/ <span id="home-price">8,50 €</span> bis zum nächsten Schein</span></p>
+    </section>
+
+    <section class="pfand-buttons" aria-label="Flaschen zählen">
+      <button type="button" class="pfand-btn" data-wert="8" style="--accent: var(--c8)" aria-label="8 Cent Flasche zählen">
+        <span class="pfand-value">8 ct</span><span class="pfand-count" data-count="8">0</span>
+      </button>
+      <button type="button" class="pfand-btn" data-wert="15" style="--accent: var(--c15)" aria-label="15 Cent Flasche zählen">
+        <span class="pfand-value">15 ct</span><span class="pfand-count" data-count="15">0</span>
+      </button>
+      <button type="button" class="pfand-btn" data-wert="25" style="--accent: var(--c25)" aria-label="25 Cent Flasche zählen">
+        <span class="pfand-value">25 ct</span><span class="pfand-count" data-count="25">0</span>
+      </button>
+    </section>
+
+    <footer class="home-footer">
+      <p class="hint">Tippen = +1 · Lang drücken = −1</p>
+      <button type="button" id="undo-btn" class="secondary-btn">Rückgängig</button>
+    </footer>
+  </main>
+
+  <!-- ===== Statistik ===== -->
+  <main id="view-stats" class="view page" hidden>
+    <header class="topbar">
+      <a href="#" class="icon-btn" aria-label="Zurück zur Startansicht">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <h1 class="title">Statistik</h1>
+      <a href="#einstellungen" class="icon-btn" aria-label="Einstellungen öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </a>
+    </header>
+
+    <section class="card">
+      <h2>Lottoscheine</h2>
+      <div class="ticket-row">
+        <span id="st-tickets" class="hero-num">0</span>
+        <span id="st-tickets-label" class="hero-label">Lottoscheine verfügbar</span>
+      </div>
+      <div class="progress"><div class="progress-bar" id="st-bar"></div></div>
+      <p class="muted small"><span id="st-rest">0,00 €</span> / <span id="st-price">8,50 €</span> bis zum nächsten Schein</p>
+      <button type="button" id="buy-btn" class="primary-btn wide">Schein gekauft</button>
+    </section>
+
+    <section class="card">
+      <h2>Lotto-Bilanz</h2>
+      <dl class="kv">
+        <div><dt>Einsatz</dt><dd id="st-einsatz">0,00 €</dd></div>
+        <div><dt>Gewinne</dt><dd id="st-gewinne">0,00 €</dd></div>
+        <div><dt>davon reinvestiert</dt><dd id="st-reinvest">0,00 €</dd></div>
+        <div><dt>davon ausgezahlt</dt><dd id="st-ausgezahlt">0,00 €</dd></div>
+        <div><dt>Saldo</dt><dd id="st-saldo">0,00 €</dd></div>
+        <div><dt>Gewinnquote</dt><dd id="st-quote">–</dd></div>
+        <div><dt>Anzahl Gewinne</dt><dd id="st-wincount">0</dd></div>
+        <div><dt>Größter Gewinn</dt><dd id="st-maxwin">–</dd></div>
+      </dl>
+      <button type="button" id="add-win-btn" class="secondary-btn wide">Gewinn eintragen</button>
+    </section>
+
+    <section class="card">
+      <h2>Verlauf</h2>
+      <div class="segmented" role="tablist" aria-label="Zeitraum">
+        <button type="button" role="tab" data-range="woche" aria-selected="true">Woche</button>
+        <button type="button" role="tab" data-range="monat" aria-selected="false">Monat</button>
+        <button type="button" role="tab" data-range="gesamt" aria-selected="false">Gesamt</button>
+      </div>
+      <div id="chart" class="chart"></div>
+      <ul class="legend">
+        <li><span class="swatch" style="background: var(--pfand)"></span>Pfand gesammelt</li>
+        <li><span class="swatch" style="background: var(--einsatz)"></span>Lotto-Einsatz</li>
+        <li><span class="swatch" style="background: var(--gewinn)"></span>Lottogewinne</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Pfand nach Kategorie</h2>
+      <div id="st-cats" class="cats"></div>
+    </section>
+
+    <section class="card">
+      <h2>Kennzahlen</h2>
+      <dl class="kv">
+        <div><dt>Flaschen gesamt</dt><dd id="st-bottles">0</dd></div>
+        <div><dt>Pfand gesamt</dt><dd id="st-pfand">0,00 €</dd></div>
+        <div><dt>Ø pro Woche</dt><dd id="st-avg">–</dd></div>
+        <div><dt>Rekordtag</dt><dd id="st-record">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Gewinne</h2>
+      <ul id="wins-list" class="wins"></ul>
+      <p id="wins-empty" class="muted small">Noch keine Gewinne eingetragen.</p>
+    </section>
+  </main>
+
+  <!-- ===== Einstellungen ===== -->
+  <main id="view-settings" class="view page" hidden>
+    <header class="topbar">
+      <a href="#statistik" class="icon-btn" aria-label="Zurück zur Statistik">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <h1 class="title">Einstellungen</h1>
+      <span class="icon-btn placeholder" aria-hidden="true"></span>
+    </header>
+
+    <section class="card">
+      <h2>Lottoschein-Preis</h2>
+      <form id="price-form" class="inline-form">
+        <label class="field">
+          <span>Preis pro Schein in €</span>
+          <input id="price-input" inputmode="decimal" autocomplete="off" required>
+        </label>
+        <button type="submit" class="primary-btn">Speichern</button>
+      </form>
+      <p class="muted small">Gilt für künftige Scheine. Bereits gekaufte Scheine behalten ihren Preis.</p>
+      <p id="price-error" class="error" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Datensicherung</h2>
+      <p class="muted small">Alle Daten liegen nur auf diesem Gerät. Ein Export schützt vor Datenverlust bei Gerätewechsel oder Deinstallation.</p>
+      <p id="last-export" class="small"></p>
+      <div class="button-row">
+        <button type="button" id="export-btn" class="secondary-btn">Daten exportieren</button>
+        <button type="button" id="import-btn" class="secondary-btn">Daten importieren</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+      <p id="persist-status" class="muted small"></p>
+    </section>
+
+    <section class="card">
+      <h2>Zurücksetzen</h2>
+      <button type="button" id="reset-btn" class="danger-btn wide">Alle Daten löschen</button>
+    </section>
+
+    <p class="muted small center" id="app-version"></p>
+  </main>
+
+  <!-- ===== Dialoge ===== -->
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary-btn">Abbrechen</button>
+        <button value="ok" id="confirm-ok" class="primary-btn">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="win-dialog">
+    <form id="win-form" method="dialog" novalidate>
+      <h2 id="win-title">Gewinn eintragen</h2>
+      <label class="field"><span>Betrag in €</span>
+        <input id="win-amount" inputmode="decimal" autocomplete="off" placeholder="z. B. 5,90">
+      </label>
+      <label class="field"><span>Datum</span>
+        <input id="win-date" type="date">
+      </label>
+      <label class="field"><span>Notiz (optional)</span>
+        <input id="win-note" maxlength="100" autocomplete="off">
+      </label>
+      <label class="switch-field">
+        <span>
+          <strong>In Lottoscheine reinvestieren</strong>
+          <span class="muted small">Der ganze Betrag geht ins Guthaben für neue Scheine.</span>
+        </span>
+        <input id="win-reinvest" type="checkbox" role="switch" checked>
+      </label>
+      <p id="win-error" class="error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="win-delete" class="text-btn danger" hidden>Löschen</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="secondary-btn">Abbrechen</button>
+        <button value="save" class="primary-btn">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
